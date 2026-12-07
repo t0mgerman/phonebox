@@ -165,6 +165,19 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   are kept; prompts, replies, thinking and tool arguments are never shown, stored or sent. Titles reach the phone only
   while **Show Antigravity chat titles on the phone** is also on; otherwise the widget shows the project name or
   `Antigravity`. Turning the setting off stops the scan.
+- **VS Code Copilot Chat sessions** (off by default; **Settings › General › VS Code Copilot Chat sessions**): while
+  enabled, the agent reads recent JSONL session files from VS Code's `User/workspaceStorage/*/chatSessions` and
+  `User/globalStorage/emptyWindowChatSessions` folders, and Copilot-harness `events.jsonl` files under
+  `$COPILOT_HOME/session-state` (default `$HOME/.copilot/session-state`, unless `COPILOT_HOME` is set). Only the
+  workspace basename, model identifier, file times and turn/permission state are kept; prompt/response bodies, code,
+  reasoning and tool arguments are never shown, stored or sent. Local-harness titles and Copilot-harness title-change
+  events, VS Code's cached session titles, or stored session names are read only when
+  **Show custom session titles on the phone** is also enabled; titles can contain prompt-derived text. Sessions older
+  than three hours are skipped, and
+  turning the setting off stops the scan and clears the monitor's cache. Local-harness logs require **VS Code 1.109+
+  (February 2026)**, which introduced append-only `chatSessions/*.jsonl` storage; **1.110+ (March 2026)** is
+  recommended for reliable turn persistence. The session data stays on this computer except for the same local USB /
+  paired Wi-Fi link as other panel data.
 - **Pi sessions** (off by default; **Settings › General › Pi sessions**): while enabled, the agent scans recent
   `*.jsonl` files under `~/.pi/agent/sessions` (or `$PI_CODING_AGENT_DIR/sessions`; a leading `~` there is expanded as
   Pi expands it; about every 30 seconds for discovery) and follows appended records.

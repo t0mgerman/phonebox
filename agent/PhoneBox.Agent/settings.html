@@ -1105,6 +1105,13 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <label class="check"><input type="checkbox" data-bind="antigravity.shareSessionTitles"> <span data-i18n="s.antigravity.shareSessionTitles">Show Antigravity chat titles on the phone (Antigravity draws them from the conversation)</span></label>
       </div>
 
+      <div class="card" data-status="copilotChat.sessions" data-area="ai">
+        <h3 data-i18n="s.copilotChat.title">VS Code Copilot Chat sessions</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.copilotChat.hint">Show recent VS Code Copilot Chat and Copilot CLI sessions (off by default). Only the workspace name, model, file times and turn state are kept; prompts, replies, code and tool arguments are never shown, stored or sent. Local chat-session logs require VS Code 1.109 or later.</p>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="copilotChat.sessions" aria-labelledby="copilotChatSessionsLabel"><span></span></label> <span id="copilotChatSessionsLabel" data-i18n="s.copilotChat.sessions">Show VS Code Copilot Chat sessions</span></div>
+        <label class="check"><input type="checkbox" data-bind="copilotChat.shareSessionTitles"> <span data-i18n="s.copilotChat.shareSessionTitles">Show custom session titles on the phone (off by default; titles can contain prompt-derived text)</span></label>
+      </div>
+
       <div class="card" data-status="vibe.sessions" data-area="ai">
         <h3 data-i18n="s.vibe.title">Vibe sessions</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.vibe.hint">Show recent Mistral Vibe sessions on the AI sessions widget (off by default). Vibe keeps its sessions under ~/.vibe/logs/session (or $VIBE_HOME/logs/session). Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent.</p>

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **VS Code Copilot Chat sessions**: the Sessions widget can show recent Local-harness JSONL sessions and Copilot
+  harness sessions from `$COPILOT_HOME/session-state` (default `~/.copilot/session-state`). Only workspace/model
+  metadata, timestamps and turn state are shared; custom titles require a separate opt-in and Copilot-harness titles
+  can be recovered from VS Code's session-title cache. Conversation bodies are not retained or sent. Local-harness
+  logs require VS Code 1.109+ (February 2026), with 1.110+ (March 2026) recommended for reliable turn persistence.
 - Linux, Now Playing: the volume row now changes the playing app's own volume on Linux too, as it already did on Windows (#1178).
   Before, Linux always changed the whole computer's volume, so turning down a YouTube video also turned down Discord. The agent now matches the MPRIS player
   name (firefox, spotify, vlc) with the app's PulseAudio / PipeWire streams. For KDE's browser integration it uses

@@ -32,6 +32,8 @@ public sealed record AgentSession(string Id, string Tool, string Name, string Pr
 ///  - Gentle Shell (opt-in): recent sessions from the JSONL files under ~/.gentle-shell/agent/sessions (Gentle Shell
 ///    is Pi with its own agent folder, so it is read by the same reader and shown as its own tool)
 ///  - Vibe (opt-in): recent sessions from Mistral Vibe's unified session store ($VIBE_HOME/logs/session/unified/ or ~/.vibe/logs/session/unified/)
+///  - VS Code Copilot Chat (opt-in): recent metadata from VS Code's append-only chatSessions JSONL files
+///    and Copilot harness event logs under $COPILOT_HOME/session-state
 /// </summary>
 public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigStore? config = null) : BackgroundService
 {
@@ -82,7 +84,8 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         var pi = config?.Get().Pi.ShareSessionTitles ?? false;
         var gentleShell = config?.Get().GentleShell.ShareSessionTitles ?? false;
         var vibe = config?.Get().Vibe.ShareSessionTitles ?? false;
-        if (claude && opencode && antigravity && pi && gentleShell && vibe) return all;
+        var copilotChat = config?.Get().CopilotChat.ShareSessionTitles ?? false;
+        if (claude && opencode && antigravity && pi && gentleShell && vibe && copilotChat) return all;
         return all.Select(s => s.Tool switch
         {
             "claude" when !claude => s with { Title = null },
@@ -91,6 +94,8 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
             "pi" when !pi => s with { Title = null },
             "gentle-shell" when !gentleShell => s with { Title = null },
             "vibe" when !vibe => s with { Title = null },
+            "copilot-chat" when !copilotChat => s with { Title = null },
+            "copilot-cli" when !copilotChat => s with { Title = null },
             _ => s,
         }).ToList();
     }
@@ -165,6 +170,17 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
             else
             {
                 ClearVibeCache();
+            }
+            if (config?.Get().CopilotChat.Sessions == true)
+            {
+                try { list.AddRange(ReadCopilotChat(titles: config!.Get().CopilotChat.ShareSessionTitles)); }
+                catch (Exception ex) { log.LogDebug("VS Code Copilot Chat sessions: {Msg}", ex.Message); }
+                try { list.AddRange(ReadCopilotCli(titles: config!.Get().CopilotChat.ShareSessionTitles)); }
+                catch (Exception ex) { log.LogDebug("Copilot harness sessions: {Msg}", ex.Message); }
+            }
+            else
+            {
+                ClearCopilotChatCache();
             }
             // Claude Code and Cursor inside WSL (Windows only; each off until its "Also watch … in WSL" is on)
             var cfg = config?.Get();

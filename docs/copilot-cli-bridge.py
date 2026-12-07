@@ -13,10 +13,11 @@ working, finished and attention send only the state to PhoneBox, which shows how
 on stdin (prompt, folder, session) is read and thrown away, never parsed.
 
 approve is Copilot CLI's permissionRequest hook (Remote Approval): it sends the tool and its redacted arguments to
-PhoneBox, waits for Approve or Decline on the phone and prints Copilot CLI's decision as one JSON object. Anything that
-is not a verified approval (a decline, the deadline, PhoneBox out of reach, an answer it cannot read) prints deny; it
-never waits past the deadline. When PhoneBox says it has no phone to ask (or Ask on the phone is off), it prints nothing
-and Copilot CLI asks in its own prompt. Prompts, transcripts, environment variables and tool output are never sent.
+PhoneBox, waits for Approve or Decline on the phone and prints Copilot CLI's decision as one JSON object. A verified
+decline or deadline prints deny; it never waits past the deadline. If PhoneBox cannot be reached or its response
+cannot be verified, it prints nothing and Copilot CLI handles the request through its normal permission flow. When
+PhoneBox says it has no phone to ask (or Ask on the phone is off), it also prints nothing. Prompts, transcripts,
+environment variables and tool output are never sent.
 
 Only the Python standard library is used.
 
@@ -377,9 +378,9 @@ def approve():
     except Terminated:
         return verdict(False, "Approval was interrupted. Automatically rejected by PhoneBox.")
     except Exception as e:
-        # anything that is not a verified approval is a denial, never an allow
+        # Defer to Copilot CLI's normal permission flow; this is not an approval.
         print(f"copilot-cli-bridge: {e}", file=sys.stderr)
-        return verdict(False, "PhoneBox could not verify an approval: the request was rejected.")
+        return None
     finally:
         # a request nobody answered (deadline, interrupt, error) leaves the phone now instead of at its expiry
         if req is not None and dest is not None and not answered:
